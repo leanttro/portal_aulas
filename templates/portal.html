@@ -35,13 +35,15 @@
 <section class="section soft"><div class="wrap" style="max-width:820px">
 <h2>Olá, {{ current_user.name.split(' ')[0] }}</h2>
 <p class="lead">Você tem <strong>{{ credit.balance if credit else 0 }} crédito(s)</strong>.</p>
+{% if proxima %}<div class="card" style="margin-top:24px;background:#10091f;color:#fff"><p style="color:#c7a6ff">Sua próxima oficina</p><h2 style="margin:8px 0">{{ proxima.title }}</h2><p style="color:#d8cde9">{{ proxima.starts_at|replace('T',' às ') }}</p>{% if proxima.meeting_url %}<a class="btn primary" style="margin-top:16px;padding:18px 36px;font-size:16px" href="{{ proxima.meeting_url }}" target="_blank" rel="noopener">Entrar na sala</a>{% else %}<p style="color:#d8cde9;margin-top:12px">A sala ainda está sem link.</p>{% endif %}</div>{% endif %}
 <h3 style="margin-top:32px">Suas oficinas</h3>
 {% for e in enrollments if e.status!='cancelled' %}<div class="card row" style="justify-content:space-between;margin-bottom:12px"><div><h3>{{ e.title }}</h3><p>{{ e.starts_at|replace('T',' às ') }}</p>{% if e.status=='confirmed' and e.materials %}<p>{{ e.materials }}</p>{% endif %}</div>
 {% if e.status!='confirmed' %}<span class="tag">Aguardando confirmação</span>{% elif e.meeting_url %}<a class="btn primary" href="{{ e.meeting_url }}" target="_blank" rel="noopener">Entrar na sala</a>{% else %}<span class="muted">Sala ainda sem link</span>{% endif %}</div>
 {% else %}<p class="lead">Nenhuma ainda. Escolha uma abaixo.</p>{% endfor %}
 {% if available %}<h3 style="margin-top:32px">Disponíveis</h3>{% for w in available %}<div class="card row" style="justify-content:space-between;margin-bottom:12px"><div><h3>{{ w.title }}</h3><p>{{ w.starts_at|replace('T',' às ') }}</p><p>{{ w.description }}</p></div>
 {% if w.booked<w.capacity %}<form method="post" action="{{ url_for('education.request_enrollment',wid=w.id) }}">{{ csrf }}<button class="btn primary">Participar</button></form>{% else %}<span class="muted">Lotada</span>{% endif %}</div>{% endfor %}{% endif %}
-<details class="card" style="margin-top:32px"><summary><strong>Comprar créditos</strong></summary><p style="margin:12px 0">{{ settings.payment_instructions }}</p><div class="row">
+<div class="card" style="margin-top:32px"><h3>Projeto particular</h3><p>Tem uma ideia sua? Peça acompanhamento individual para construir.</p><a class="btn light" style="margin-top:14px" href="{{ url_for('education.private_project') }}">Pedir acompanhamento</a></div>
+<details class="card" style="margin-top:18px"><summary><strong>Comprar créditos</strong></summary><p style="margin:12px 0">{{ settings.payment_instructions }}</p><div class="row">
 {% for kind,label,key in [('single','1 oficina','workshop_single_price_cents'),('pack4','4 oficinas','workshop_pack_price_cents')] %}<form method="post" action="{{ url_for('education.buy_credits') }}">{{ csrf }}<input type="hidden" name="package_type" value="{{ kind }}"><button class="btn light">{{ label }}: R$ {{ '%.2f'|format(settings[key]|int/100) }}</button></form>{% endfor %}</div>
 {% for p in purchases %}<p>Pedido de {{ p.credits }} crédito(s): {{ {'pending':'aguardando pagamento','confirmed':'confirmado','rejected':'recusado'}.get(p.status,p.status) }}</p>{% endfor %}
 {% for l in ledger %}<p>{{ '%+d'|format(l.amount) }} {{ l.description }}</p>{% endfor %}</details>
