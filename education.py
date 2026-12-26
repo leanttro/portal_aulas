@@ -1,6 +1,6 @@
 """Módulo incremental da frente educacional Leanttro. Mantém o núcleo legado intacto."""
 import secrets
-from datetime import datetime
+from datetime import datetime, timedelta
 from flask import Blueprint, render_template, request, redirect, url_for, flash, abort
 from app import app, db, current_user, login_required, admin_required
 
@@ -64,7 +64,9 @@ def my_participations():
     settings={r['key']:r['value'] for r in conn.execute('SELECT * FROM portal_settings')}
     available=conn.execute("""SELECT w.*,(SELECT COUNT(*) FROM workshop_enrollments x WHERE x.workshop_id=w.id AND x.status IN ('confirmed','pending_payment')) booked FROM workshops w
         WHERE w.status='open' AND w.id NOT IN (SELECT workshop_id FROM workshop_enrollments WHERE user_id=? AND status IN ('confirmed','pending_payment')) ORDER BY w.starts_at""",(uid,)).fetchall()
-    return render_template("portal.html", page="minhas_participacoes",credit=credit,enrollments=enrollments,purchases=purchases,ledger=ledger,settings=settings,available=available)
+    limite=(datetime.now()-timedelta(hours=6)).isoformat(timespec='minutes')
+    proxima=min((x for x in enrollments if x['status']=='confirmed' and x['workshop_status'] not in ('completed','cancelled') and x['starts_at']>=limite),key=lambda x:x['starts_at'],default=None)
+    return render_template("portal.html", page="minhas_participacoes",proxima=proxima,credit=credit,enrollments=enrollments,purchases=purchases,ledger=ledger,settings=settings,available=available)
 
 @education.route('/desenvolvimento-particular',methods=['GET','POST'])
 @login_required
