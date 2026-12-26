@@ -17,9 +17,13 @@
 .lp .proj{background:#0d0736;color:#fff;padding:40px 0}.lp .proj .g2{grid-template-columns:1fr 2.6fr}
 .lp .fim{display:grid;grid-template-columns:1fr 1.4fr;gap:24px}.lp details{background:#fff;border-radius:12px;padding:14px 18px;margin-bottom:8px;font-weight:700}.lp details p{font-weight:400;margin-top:8px}
 .lp .cta{background:linear-gradient(135deg,#140a45,#4c1d95);color:#fff;border-radius:22px;padding:34px;margin-top:24px;display:flex;gap:24px;align-items:center}.lp .cta img{width:100px;border-radius:20px}
+.lp .hero{position:relative;background:radial-gradient(ellipse 55% 75% at 76% 45%,#6d35ff 0%,#3a18c4 40%,transparent 75%),linear-gradient(115deg,#0d0736 0%,#140a52 45%,#2a10a0 100%)}
+.lp .hero:after{content:"";position:absolute;right:-90px;top:-40px;width:150px;height:330px;transform:rotate(38deg);background:linear-gradient(90deg,#d9ff1f 0 45%,transparent 45% 60%,#8b5cf6 60%)}
+.lp .hero .in{position:relative;z-index:1}.lp .hero h1{font-size:clamp(36px,4.6vw,56px)}
+.lp .hero img{-webkit-mask-image:radial-gradient(closest-side,#000 68%,transparent 100%);mask-image:radial-gradient(closest-side,#000 68%,transparent 100%)}
 @media(max-width:900px){.lp .g2,.lp .proj .g2,.lp .mods,.lp .fim{grid-template-columns:1fr}.lp .hero img{width:100%}.lp .cria,.lp .passos{grid-template-columns:1fr 1fr}.lp .cria>div,.lp .passos>div:first-child{grid-column:1/-1}.lp .art{width:80px}.lp .mod h2{padding-right:80px}.lp .cta{flex-direction:column;text-align:center}}
 </style>
-{% set img='img/lp/' %}{% set avulsa=(settings.get('workshop_single_price_cents',5000)|int)//100 %}{% set pacote=(settings.get('workshop_pack_price_cents',12000)|int)//100 %}
+{% set img='img/lp/' %}{% set settings=settings|default({}) %}{% set avulsa=(settings.get('workshop_single_price_cents',5000)|int)//100 %}{% set pacote=(settings.get('workshop_pack_price_cents',12000)|int)//100 %}
 <div class="lp">
 <section class="hero"><div class="in g2"><div><span class="tag2">AI-FIRST DEVELOPMENT</span><h1>Transforme suas ideias em <em>aplicações reais.</em></h1><p>Aprenda a desenvolver sistemas e softwares utilizando Inteligência Artificial.</p><div class="pills"><span>⚡ Sem experiência prévia</span><span>🚀 Projetos reais</span><span>🧠 Aprendizado prático</span></div><a class="b" href="{{ url_for('education.workshops') }}">QUERO DESENVOLVER MEU SOFTWARE →</a></div><img src="{{ url_for('static',filename=img+'hero.jpg') }}" alt="Notebook com um painel de sistema"></div></section>
 <section class="sec"><div class="in cria"><div><h2>O que você<br>pode criar?</h2><p>De um gerenciador a um sistema completo, as possibilidades são infinitas.</p></div>{% for n,a in [('c1','Gerenciadores'),('c2','Sistemas financeiros'),('c3','Mini CRMs'),('c4','Agendamentos')] %}<img src="{{ url_for('static',filename=img+n+'.jpg') }}" alt="{{ a }}">{% endfor %}</div></section>
