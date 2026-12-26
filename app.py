@@ -191,7 +191,12 @@ def aluno():
       JOIN classes c ON c.id=b.class_id WHERE b.user_id=? ORDER BY c.starts_at DESC LIMIT 6""",(u["id"],)).fetchall()
     upcoming=db().execute("SELECT * FROM classes WHERE status='open' AND starts_at>=? ORDER BY starts_at LIMIT 6",
       (datetime.now().isoformat(timespec="minutes"),)).fetchall()
-    return render_template("aluno_inicio.html", wallet=wallet, bookings=bookings, upcoming=upcoming)
+    credits=db().execute("SELECT balance FROM student_credits WHERE user_id=?",(u["id"],)).fetchone()
+    workshop_upcoming=db().execute("""SELECT w.*,(SELECT COUNT(*) FROM workshop_enrollments e WHERE e.workshop_id=w.id
+      AND e.status IN ('confirmed','pending_payment')) booked FROM workshops w WHERE w.status='open' AND w.starts_at>=?
+      ORDER BY w.starts_at LIMIT 6""",(datetime.now().isoformat(timespec="minutes"),)).fetchall()
+    return render_template("aluno_inicio.html", wallet=wallet, bookings=bookings, upcoming=upcoming,
+                           credits=credits, workshop_upcoming=workshop_upcoming)
 
 @app.route("/agenda")
 @login_required
