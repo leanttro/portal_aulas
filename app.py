@@ -125,7 +125,8 @@ def admin_required(fn):
 def index():
     upcoming = db().execute("SELECT * FROM workshops WHERE status='open' AND starts_at>=? ORDER BY starts_at LIMIT 3",
                              (datetime.now().isoformat(timespec="minutes"),)).fetchall()
-    return render_template("portal.html", page="index", upcoming=upcoming)
+    return render_template("portal.html", page="index", upcoming=upcoming,
+                           settings={r["key"]:r["value"] for r in db().execute("SELECT * FROM portal_settings")})
 
 @app.route("/metodologia")
 def metodologia(): return render_template("portal.html", page="metodologia")
