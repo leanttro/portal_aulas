@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block title %}Conteúdos | Leanttro{% endblock %}{% block content %}
+<section class="hero"><div class="wrap"><div class="eyebrow">Biblioteca Leanttro</div><h1>Conteúdo para continuar evoluindo.</h1><p>Artigos, tutoriais, ferramentas e materiais sobre desenvolvimento de software e Inteligência Artificial.</p></div></section>
+<section class="section"><div class="wrap"><h2>Publicações</h2>{% if contents %}<div class="grid">{% for item in contents %}<article class="card"><span class="tag">{{ item.access_level }}</span><h3 style="margin-top:14px">{{ item.title }}</h3><p>{{ item.summary }}</p>{% if item.url %}<p style="margin-top:15px"><a class="btn light" href="{{ item.url }}" target="_blank" rel="noopener">Acessar material ↗</a></p>{% endif %}</article>{% endfor %}</div>{% else %}<p class="lead">Os primeiros conteúdos serão publicados em breve.</p>{% endif %}</div></section>
+{% endblock %}
