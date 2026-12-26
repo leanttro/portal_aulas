@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#10091f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%237943e2'/%3E%3Ctext x='32' y='45' font-size='38' font-family='Arial' font-weight='800' text-anchor='middle' fill='white'%3EL%3C/text%3E%3C/svg%3E">
+<meta property="og:image" content="https://directus.leanttro.com/assets/4011ed22-7d8e-432b-bde4-eb16292cc129?quality=80&amp;format=webp"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Logo da Leanttro">
+{% if request.endpoint=='index' %}<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Leanttro","url":"https://portal.leanttro.com/","logo":"https://res.cloudinary.com/dhu1cqvrb/image/upload/f_png,q_auto,h_200/v1779207400/leanttro_bohuce.png","sameAs":["https://www.leanttro.com/"]}</script>{% endif %}
 <title>{% block title %}AI-First Development | Leanttro{% endblock %}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -24,6 +27,6 @@ header{background:#0d0736;border-bottom:0}
 </div></header>
 {% with messages=get_flashed_messages(with_categories=true) %}{% if messages %}<div class="wrap">{% for category,message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}{% endwith %}
 {% block content %}{% endblock %}
-<footer><div class="wrap footerrow"><span>© {{ 2026 }} Leanttro Tecnologia · AI-First Development</span><span>Desenvolvimento de software com Inteligência Artificial</span></div></footer>
+<footer><div class="wrap footerrow"><span>© {{ 2026 }} Leanttro Tecnologia · AI-First Development</span><span>Quer contratar um projeto? <a href="https://www.leanttro.com/" target="_blank" rel="noopener">leanttro.com ↗</a></span></div></footer>
 {% block scripts %}{% endblock %}
 </body></html>
