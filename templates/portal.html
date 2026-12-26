@@ -189,7 +189,8 @@
 </style>
 <div class="au"><section class="topo sala-topo"><div class="in"><span class="selo">SALA DE AULA</span><h1>{{ w.title }}</h1><p>{{ w.starts_at[8:10] }}/{{ w.starts_at[5:7] }}/{{ w.starts_at[0:4] }} às {{ w.starts_at[11:16] }} · {{ w.duration_minutes }} minutos</p></div></section>
 <div class="sala"><div class="video" id="video">{% if reuniao %}<div class="aviso">Carregando a sala…</div>{% else %}<div class="aviso">A sala ainda está sem link.</div>{% endif %}</div>
-<aside class="caixa mats"><h2>Materiais da aula</h2>{% if w.materials %}<p style="white-space:pre-line">{{ w.materials|urlize(target='_blank',rel='noopener noreferrer') }}</p>{% else %}<p>Nenhum material publicado ainda.</p>{% endif %}
+<aside class="caixa mats"><h2>Materiais da aula</h2>{% if w.materials %}<p style="white-space:pre-line">{{ w.materials|urlize(target='_blank',rel='noopener noreferrer') }}</p>{% elif not arquivos %}<p>Nenhum material publicado ainda.</p>{% endif %}
+{% for a in arquivos %}<p style="margin-top:14px"><a href="{{ url_for('education.material',fid=a.id) }}" target="_blank" rel="noopener">{% if eh_imagem(a.original_name) %}<img src="{{ url_for('education.material',fid=a.id) }}" alt="" style="display:block;width:100%;border-radius:12px;margin-bottom:6px">{% endif %}📎 {{ a.original_name }}</a></p>{% endfor %}
 {% if reuniao %}<p style="margin-top:22px;font-size:13px">A conexão caiu? <a href="{{ url_for('education.sala',wid=w.id) }}">Recarregue a sala</a>.</p>{% endif %}</aside></div></div>
 {% if reuniao %}<script src="https://8x8.vc/{{ reuniao.app_id|urlencode }}/external_api.js"></script>
 <script>
