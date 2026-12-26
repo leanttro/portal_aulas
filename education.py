@@ -1,7 +1,7 @@
 """Módulo incremental da frente educacional Leanttro. Mantém o núcleo legado intacto."""
 import os, re, secrets
 from datetime import datetime, timedelta
-from flask import Blueprint, render_template, request, redirect, url_for, flash, abort, make_response, send_file
+from flask import Blueprint, render_template, request, redirect, url_for, flash, abort, make_response, send_file, send_from_directory
 from app import app, db, current_user, login_required, admin_required, DB_PATH
 import jaas
 
@@ -19,6 +19,20 @@ app.config['MAX_CONTENT_LENGTH'] = LIMITE_ENVIO_MB * 1024 * 1024
 def envio_grande(e):
     flash(f'Arquivos grandes demais. O limite é de {LIMITE_ENVIO_MB} MB por envio.','error')
     return redirect(request.path.removesuffix('/arquivos'))
+
+# A capa aparece nas páginas públicas, por isso fica separada dos anexos.
+PASTA_CAPAS = os.path.join(os.path.dirname(os.path.abspath(DB_PATH)), 'capas')
+
+def salvar_capa():
+    """Salva a imagem enviada no campo "capa" e devolve o endereço dela; None se nada foi enviado."""
+    arquivo=request.files.get('capa')
+    if not arquivo or not arquivo.filename: return None
+    ext=arquivo.filename.rsplit('.',1)[-1].lower()
+    if ext not in IMAGENS: raise ValueError('A capa precisa ser uma imagem PNG, JPG, GIF ou WEBP.')
+    nome=f'{secrets.token_hex(16)}.{ext}'
+    os.makedirs(PASTA_CAPAS,exist_ok=True)
+    arquivo.save(os.path.join(PASTA_CAPAS,nome))
+    return url_for('education.capa',nome=nome)
 
 def arquivos_da_oficina(wid):
     return db().execute('SELECT * FROM workshop_files WHERE workshop_id=? ORDER BY id',(wid,)).fetchall()
@@ -131,6 +145,13 @@ def delete_material(fid):
     flash('Arquivo removido.','info')
     return redirect(url_for('education.edit_workshop',wid=a['workshop_id']))
 
+@education.route('/capa/<nome>')
+def capa(nome):
+    if not eh_imagem(nome): abort(404)
+    resposta=send_from_directory(PASTA_CAPAS,nome)
+    resposta.headers['X-Content-Type-Options']='nosniff'
+    return resposta
+
 @education.route('/oficinas')
 def workshops():
     return render_template("portal.html", page="oficinas",workshops=proximas())
@@ -205,7 +226,9 @@ def edit_workshop(wid):
         if duration<1 or duration>180 or cap<1 or cap>5 or cap<occupied or not request.form.get('title','').strip() or not request.form.get('starts_at'):
             flash('Confira os campos. A duração máxima é 180 minutos, a capacidade máxima é 5 e ela não pode ficar abaixo das inscrições existentes.','error')
         else:
-            conn.execute('UPDATE workshops SET title=?,description=?,project=?,image_url=?,starts_at=?,duration_minutes=?,capacity=?,objective=?,topics=?,materials=?,meeting_url=? WHERE id=?',(request.form.get('title','').strip(),request.form.get('description',''),request.form.get('project',''),request.form.get('image_url',''),request.form.get('starts_at',''),duration,cap,request.form.get('objective',''),request.form.get('topics',''),request.form.get('materials',''),request.form.get('meeting_url',''),wid)); conn.commit(); flash('Oficina atualizada.','success'); return redirect(url_for('education.education_admin'))
+            try: imagem=salvar_capa() or request.form.get('image_url','')
+            except ValueError as exc: flash(str(exc),'error'); return redirect(url_for('education.edit_workshop',wid=wid))
+            conn.execute('UPDATE workshops SET title=?,description=?,project=?,image_url=?,starts_at=?,duration_minutes=?,capacity=?,objective=?,topics=?,materials=?,meeting_url=? WHERE id=?',(request.form.get('title','').strip(),request.form.get('description',''),request.form.get('project',''),imagem,request.form.get('starts_at',''),duration,cap,request.form.get('objective',''),request.form.get('topics',''),request.form.get('materials',''),request.form.get('meeting_url',''),wid)); conn.commit(); flash('Oficina atualizada.','success'); return redirect(url_for('education.education_admin'))
     return render_template("admin.html", page="editar",w=w,arquivos=arquivos_da_oficina(wid))
 
 @education.route('/admin/educacao',methods=['GET','POST'])
@@ -218,7 +241,7 @@ def education_admin():
             if action=='workshop':
                 duration=int(request.form.get('duration','180')); cap=int(request.form.get('capacity','5'))
                 if duration<1 or duration>180 or cap<1 or cap>5 or not request.form.get('title','').strip() or not request.form.get('starts_at'): raise ValueError('Confira título, data, duração (máximo 3 horas) e capacidade (máximo 5).')
-                conn.execute('INSERT INTO workshops(title,description,project,image_url,starts_at,duration_minutes,capacity,objective,topics,materials,meeting_url,status,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)',(request.form['title'].strip(),request.form.get('description',''),request.form.get('project',''),request.form.get('image_url',''),request.form['starts_at'],duration,cap,request.form.get('objective',''),request.form.get('topics',''),request.form.get('materials',''),request.form.get('meeting_url','').strip() or 'https://meet.jit.si/leanttro-'+secrets.token_hex(6),request.form.get('status','open'),now())); conn.commit(); flash('Oficina cadastrada.','success')
+                conn.execute('INSERT INTO workshops(title,description,project,image_url,starts_at,duration_minutes,capacity,objective,topics,materials,meeting_url,status,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)',(request.form['title'].strip(),request.form.get('description',''),request.form.get('project',''),salvar_capa() or request.form.get('image_url',''),request.form['starts_at'],duration,cap,request.form.get('objective',''),request.form.get('topics',''),request.form.get('materials',''),request.form.get('meeting_url','').strip() or 'https://meet.jit.si/leanttro-'+secrets.token_hex(6),request.form.get('status','open'),now())); conn.commit(); flash('Oficina cadastrada.','success')
             elif action=='purchase':
                 pid=int(request.form['id']); conn.execute('BEGIN IMMEDIATE'); p=conn.execute("SELECT * FROM purchase_requests WHERE id=? AND status='pending'",(pid,)).fetchone()
                 if p and request.form.get('decision')=='confirm':
