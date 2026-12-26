@@ -1,8 +1,9 @@
 """Módulo incremental da frente educacional Leanttro. Mantém o núcleo legado intacto."""
-import secrets
+import re, secrets
 from datetime import datetime, timedelta
-from flask import Blueprint, render_template, request, redirect, url_for, flash, abort
+from flask import Blueprint, render_template, request, redirect, url_for, flash, abort, make_response
 from app import app, db, current_user, login_required, admin_required
+import jaas
 
 education = Blueprint('education', __name__)
 
@@ -28,6 +29,35 @@ def init_education_db():
 def proximas():
     return db().execute("""SELECT w.*,(SELECT COUNT(*) FROM workshop_enrollments e WHERE e.workshop_id=w.id AND e.status IN ('confirmed','pending_payment')) booked
         FROM workshops w WHERE w.status IN ('planned','open','full') AND w.starts_at>=? ORDER BY w.starts_at""",(datetime.now().strftime('%Y-%m-%d'),)).fetchall()
+
+# Link que o próprio painel cria quando o campo fica vazio: não conta como link colado pelo admin.
+LINK_AUTOMATICO = re.compile(r'https://meet\.jit\.si/leanttro-[0-9a-f]{12}')
+
+def usa_jaas(meeting_url):
+    link=(meeting_url or '').strip()
+    return (not link or bool(LINK_AUTOMATICO.fullmatch(link))) and jaas.config() is not None
+
+@education.app_template_global()
+def link_sala(wid, meeting_url):
+    """Destino dos botões de entrar: a sala do portal ou, como antes, o meeting_url."""
+    return url_for('education.sala',wid=wid) if usa_jaas(meeting_url) else (meeting_url or '')
+
+@education.route('/sala/<int:wid>')
+@login_required
+def sala(wid):
+    conn=db(); u=current_user(); admin=u['role']=='admin'
+    if not admin and not conn.execute("SELECT 1 FROM workshop_enrollments WHERE workshop_id=? AND user_id=? AND status='confirmed'",(wid,u['id'])).fetchone(): abort(403)
+    w=conn.execute('SELECT * FROM workshops WHERE id=?',(wid,)).fetchone()
+    if not w: abort(404)
+    reuniao=None
+    if usa_jaas(w['meeting_url']):
+        cfg=jaas.config(); nome=jaas.nome_da_sala(cfg[2],wid)
+        reuniao={'app_id':cfg[0],'sala':f'{cfg[0]}/{nome}','jwt':jaas.gerar_token(cfg,nome,u['id'],u['name'],admin)}
+    elif w['meeting_url']:
+        return redirect(w['meeting_url'])
+    resposta=make_response(render_template("portal.html", page="sala",w=w,reuniao=reuniao))
+    resposta.headers['Cache-Control']='no-store'  # a página carrega um token pessoal
+    return resposta
 
 @education.route('/oficinas')
 def workshops():
