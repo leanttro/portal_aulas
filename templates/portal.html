@@ -174,13 +174,40 @@
 <div class="caixa"><h3>Prefere desenvolver sua própria ideia?</h3><p style="margin-bottom:14px">Acompanhamento individual, com planejamento e etapas.</p><a class="b" href="{{ url_for('education.private_project') }}">Pedir acompanhamento</a></div></div></div>
 {% elif page=='aula' %}
 <div class="au"><section class="topo"><div class="in"><span class="selo">AULA AO VIVO</span><h1>{{ w.title }}</h1><p>{{ w.starts_at[8:10] }}/{{ w.starts_at[5:7] }}/{{ w.starts_at[0:4] }} às {{ w.starts_at[11:16] }} · {{ w.duration_minutes }} minutos · {{ w.booked }}/{{ w.capacity }} participantes</p>
-<div style="margin-top:22px">{% if mine and mine.status=='confirmed' %}{% if w.meeting_url %}<a class="b" href="{{ w.meeting_url }}" target="_blank" rel="noopener">Entrar na sala</a>{% else %}<p>Inscrição confirmada. A sala ainda está sem link.</p>{% endif %}{% elif mine %}<p>Pedido enviado, aguardando confirmação.</p>{% elif not current_user %}<a class="b" href="{{ url_for('login',next=request.path) }}">Entre para participar</a>{% elif w.status=='open' and w.booked<w.capacity %}<form method="post" action="{{ url_for('education.request_enrollment',wid=w.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="b">Quero participar</button></form>{% else %}<p>Inscrições indisponíveis.</p>{% endif %}</div></div></section>
+<div style="margin-top:22px">{% if mine and mine.status=='confirmed' %}{% set entrar=link_sala(w.id,w.meeting_url) %}{% if entrar %}<a class="b" href="{{ entrar }}" target="_blank" rel="noopener">Entrar na sala</a>{% else %}<p>Inscrição confirmada. A sala ainda está sem link.</p>{% endif %}{% elif mine %}<p>Pedido enviado, aguardando confirmação.</p>{% elif not current_user %}<a class="b" href="{{ url_for('login',next=request.path) }}">Entre para participar</a>{% elif w.status=='open' and w.booked<w.capacity %}<form method="post" action="{{ url_for('education.request_enrollment',wid=w.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="b">Quero participar</button></form>{% else %}<p>Inscrições indisponíveis.</p>{% endif %}</div></div></section>
 <div class="in">{% if w.image_url %}<img src="{{ w.image_url }}" alt="" style="width:100%;max-height:320px;object-fit:contain;background:#fff;border-radius:22px;margin-top:24px">{% endif %}
 <div class="caixa"><h2 style="margin-top:0">O que vai ter na aula</h2><p style="white-space:pre-line">{{ w.description }}</p>{% if w.topics %}<h3 style="margin-top:20px">Conteúdo e etapas</h3><p style="white-space:pre-line">{{ w.topics }}</p>{% endif %}{% if w.project %}<h3 style="margin-top:20px">O que você vai construir</h3><p>{{ w.project }}</p>{% endif %}{% if w.objective %}<h3 style="margin-top:20px">Objetivo</h3><p style="white-space:pre-line">{{ w.objective }}</p>{% endif %}</div>
 {% if outras %}<h2>Outras aulas no calendário</h2><div class="cal">{% for x in outras %}{{ evento(x) }}{% endfor %}</div>{% endif %}</div></div>
+{% elif page=='sala' %}
+<style>
+.au .sala-topo{padding:28px 0 56px}.au .sala-topo h1{font-size:clamp(26px,3.6vw,40px);margin:12px 0 6px}
+.au .sala{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start;max-width:1440px;margin:auto;padding:24px 24px 0}
+.au .video{height:72vh;min-height:480px;border-radius:22px;overflow:hidden;background:#140a45;color:#fff;box-shadow:0 14px 34px #3b1d8a33}
+.au .aviso{height:100%;display:grid;place-content:center;justify-items:center;gap:16px;text-align:center;padding:24px}
+.au .mats{margin:0;max-height:72vh;min-height:480px;overflow:auto;overflow-wrap:anywhere}.au .mats h2{margin:0 0 14px}.au .mats a{color:#6d28d9;font-weight:700;text-decoration:underline}
+@media(max-width:900px){.au .sala{grid-template-columns:minmax(0,1fr);padding:16px 12px 0}.au .video{height:70vh;min-height:420px}.au .mats{max-height:none;min-height:0}}
+</style>
+<div class="au"><section class="topo sala-topo"><div class="in"><span class="selo">SALA DE AULA</span><h1>{{ w.title }}</h1><p>{{ w.starts_at[8:10] }}/{{ w.starts_at[5:7] }}/{{ w.starts_at[0:4] }} às {{ w.starts_at[11:16] }} · {{ w.duration_minutes }} minutos</p></div></section>
+<div class="sala"><div class="video" id="video">{% if reuniao %}<div class="aviso">Carregando a sala…</div>{% else %}<div class="aviso">A sala ainda está sem link.</div>{% endif %}</div>
+<aside class="caixa mats"><h2>Materiais da aula</h2>{% if w.materials %}<p style="white-space:pre-line">{{ w.materials|urlize(target='_blank',rel='noopener noreferrer') }}</p>{% else %}<p>Nenhum material publicado ainda.</p>{% endif %}
+{% if reuniao %}<p style="margin-top:22px;font-size:13px">A conexão caiu? <a href="{{ url_for('education.sala',wid=w.id) }}">Recarregue a sala</a>.</p>{% endif %}</aside></div></div>
+{% if reuniao %}<script src="https://8x8.vc/{{ reuniao.app_id|urlencode }}/external_api.js"></script>
+<script>
+(function(){
+  var caixa=document.getElementById('video');
+  function aviso(texto){
+    caixa.innerHTML='<div class="aviso"><p></p><a class="b" href="">Entrar novamente</a></div>';
+    caixa.querySelector('p').textContent=texto;
+  }
+  if(!window.JitsiMeetExternalAPI){aviso('Não foi possível carregar a sala. Verifique a conexão ou o bloqueador de anúncios.');return;}
+  caixa.innerHTML='';
+  var api=new JitsiMeetExternalAPI('8x8.vc',{roomName:{{ reuniao.sala|tojson }},jwt:{{ reuniao.jwt|tojson }},parentNode:caixa,width:'100%',height:'100%',lang:'ptBR'});
+  api.addListener('readyToClose',function(){api.dispose();aviso('Você saiu da sala.');});
+})();
+</script>{% endif %}
 {% elif page=='minhas_participacoes' %}
 <div class="au"><section class="topo"><div class="in"><span class="selo">MINHA ÁREA</span><h1>Olá, {{ current_user.name.split(' ')[0] }}!</h1><p>Você tem <strong>{{ credit.balance if credit else 0 }} crédito(s)</strong>.</p>
-{% if proxima %}<p style="margin:18px 0 12px">Sua próxima aula: <strong>{{ proxima.title }}</strong>, {{ proxima.starts_at[8:10] }}/{{ proxima.starts_at[5:7] }} às {{ proxima.starts_at[11:16] }}</p>{% if proxima.meeting_url %}<a class="b" href="{{ proxima.meeting_url }}" target="_blank" rel="noopener">Entrar na sala</a>{% endif %}{% endif %}</div></section>
+{% if proxima %}<p style="margin:18px 0 12px">Sua próxima aula: <strong>{{ proxima.title }}</strong>, {{ proxima.starts_at[8:10] }}/{{ proxima.starts_at[5:7] }} às {{ proxima.starts_at[11:16] }}</p>{% set entrar=link_sala(proxima.workshop_id,proxima.meeting_url) %}{% if entrar %}<a class="b" href="{{ entrar }}" target="_blank" rel="noopener">Entrar na sala</a>{% endif %}{% endif %}</div></section>
 <div class="in"><h2>Calendário de próximas aulas</h2><div class="cal">{% for w in calendario %}{{ evento(w) }}{% else %}<p>Em breve teremos novas datas.</p>{% endfor %}</div>
 <h2>Minhas inscrições</h2>{% for x in enrollments if x.status!='cancelled' %}<div class="caixa" style="margin-top:12px"><a href="{{ url_for('education.workshop_page',wid=x.workshop_id) }}"><strong>{{ x.title }}</strong></a> · {{ x.starts_at|replace('T',' às ') }} · {{ 'Confirmada' if x.status=='confirmed' else 'Aguardando confirmação' }}{% if x.status=='confirmed' and x.materials %}<p>{{ x.materials }}</p>{% endif %}</div>{% else %}<p>Nenhuma ainda. Escolha uma aula no calendário.</p>{% endfor %}
 <div class="caixa"><h3>Projeto particular</h3><p style="margin-bottom:14px">Tem uma ideia sua? Peça acompanhamento individual.</p><a class="b" href="{{ url_for('education.private_project') }}">Pedir acompanhamento</a></div>
