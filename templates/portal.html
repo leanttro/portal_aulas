@@ -27,7 +27,13 @@
 .lp .mods{display:grid;grid-template-columns:1fr 1fr;gap:24px}.lp .mod{position:relative;border-radius:22px;padding:30px;background:#ddd2ff}.lp .mod.d{background:#140a45;color:#fff}
 .lp .mod ul{list-style:none;padding:0;margin:18px 0}.lp .mod li:before{content:"✓ ";color:#8b5cf6;font-weight:900}.lp .mod li{margin:8px 0}
 .lp .art{position:absolute;right:14px;top:12px;width:120px;border-radius:18px}.lp .preco{font-size:42px;font-weight:900;margin-bottom:18px}.lp .preco small{display:block;font-size:14px}
-.lp .passos{display:grid;grid-template-columns:1.6fr repeat(5,1fr);gap:12px;align-items:center}.lp .passo{background:#fff;border-radius:16px;padding:18px 12px;text-align:center;font-weight:800;box-shadow:0 8px 24px #3b1d8a14;height:100%}.lp .passo b{display:inline-block;width:34px;height:34px;line-height:34px;border-radius:50%;background:#6d28d9;color:#fff;margin-bottom:8px}
+.lp .jornada{padding:64px 0 72px}.lp .jornada .topo h2{font-size:clamp(34px,5.4vw,60px);margin:18px 0}.lp .jornada h2 span{color:#6d28d9}
+.lp .escada{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;align-items:end;list-style:none;padding:0;margin:40px 0 0}
+.lp .degrau{display:flex;flex-direction:column;gap:12px;background:#fff;border-radius:22px;padding:22px 18px;min-height:calc(300px + var(--n)*36px);box-shadow:0 16px 40px #3b1d8a1f}
+.lp .degrau svg{width:52px;height:52px;padding:12px;border-radius:16px;background:#ede9fe;fill:none;stroke:#6d28d9;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lp .degrau h3{font-size:19px;line-height:1.2;margin:0}.lp .degrau p{font-size:14px;line-height:1.55;margin:0}
+.lp .degrau .sai{margin-top:auto;border-top:1px solid #e9e2f5;padding-top:12px;font-size:13px}.lp .sai b{display:block;font-size:15px;color:#6d28d9}
+.lp .degrau:last-child{background:linear-gradient(160deg,#2a10a0,#0d0736);color:#fff}.lp .degrau:last-child svg{background:#d9ff1f;stroke:#140a3a}.lp .degrau:last-child .sai{border-color:#ffffff33}.lp .degrau:last-child .sai b{color:#d9ff1f}
 .lp .proj{background:#0d0736;color:#fff;padding:40px 0}.lp .proj .g2{grid-template-columns:1fr 2.6fr}
 .lp .fim{display:grid;grid-template-columns:1fr 1.4fr;gap:24px}.lp details{background:#fff;border-radius:12px;padding:14px 18px;margin-bottom:8px;font-weight:700}.lp details p{font-weight:400;margin-top:8px}
 .lp .cta{background:linear-gradient(135deg,#140a45,#4c1d95);color:#fff;border-radius:22px;padding:34px;margin-top:24px;display:flex;gap:24px;align-items:center}.lp .cta img{width:100px;border-radius:20px}
@@ -35,7 +41,7 @@
 .lp .hero:after{content:"";position:absolute;right:-90px;top:-40px;width:150px;height:330px;transform:rotate(38deg);background:linear-gradient(90deg,#d9ff1f 0 45%,transparent 45% 60%,#8b5cf6 60%)}
 .lp .hero .in{position:relative;z-index:1}.lp .hero h1{font-size:clamp(36px,4.6vw,56px)}
 .lp .hero img{-webkit-mask-image:radial-gradient(closest-side,#000 68%,transparent 100%);mask-image:radial-gradient(closest-side,#000 68%,transparent 100%)}
-@media(max-width:900px){.lp .g2,.lp .proj .g2,.lp .mods,.lp .fim{grid-template-columns:1fr}.lp .hero img{width:100%}.lp .cria,.lp .passos{grid-template-columns:1fr 1fr}.lp .cria>div,.lp .passos>div:first-child{grid-column:1/-1}.lp .art{width:80px}.lp .mod h2{padding-right:80px}.lp .cta{flex-direction:column;text-align:center}}
+@media(max-width:900px){.lp .g2,.lp .proj .g2,.lp .mods,.lp .fim{grid-template-columns:1fr}.lp .hero img{width:100%}.lp .cria{grid-template-columns:1fr 1fr}.lp .cria>div{grid-column:1/-1}.lp .art{width:80px}.lp .mod h2{padding-right:80px}.lp .cta{flex-direction:column;text-align:center}}
 @media(min-width:901px){.lp .hero .g2{grid-template-columns:1fr 1.25fr}.lp .hero img{width:138%;max-width:138%;margin-left:-10%;-webkit-mask-image:radial-gradient(closest-side,#000 80%,transparent 112%);mask-image:radial-gradient(closest-side,#000 80%,transparent 112%)}}
 @media(max-width:900px){.lp .hero:after{display:none}.lp .hero img{width:116%;max-width:116%;margin-left:-8%}}
 .lp .criar{padding:56px 0 72px}.lp .topo{text-align:center;max-width:760px;margin:0 auto}.lp .criar h2{font-size:clamp(34px,5.4vw,60px);margin:18px 0}.lp .criar h2 span{color:#6d28d9}.lp .topo p{font-size:18px}
@@ -46,10 +52,15 @@
 .lp .barras{display:flex;align-items:flex-end;gap:12px;height:100%}.lp .barras i{flex:1;border-radius:8px 8px 0 0;background:linear-gradient(#d9ff1f,#8b5cf6)}
 .lp .dias{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.lp .dias i{font-style:normal;text-align:center;font-size:13px;padding:11px 0;border-radius:8px;background:#ffffff14}.lp .dias i.on{background:#d9ff1f;color:#140a3a;font-weight:800}
 @media(max-width:900px){.lp .quatro{grid-template-columns:1fr}.lp .criar{padding:36px 0 48px}}
+@media(max-width:900px){.lp .escada{grid-template-columns:1fr}.lp .degrau{min-height:0}}
+.lp .frase{font-size:clamp(28px,4.4vw,52px);font-weight:800;line-height:1.1;text-align:center;letter-spacing:-.5px;margin:0;text-wrap:balance}.lp .frase span{display:block}
+.lp .faixa{padding:48px 0}.lp .faixa.lima{background:#d9ff1f;color:#140a3a}.lp .faixa.roxa{background:#2a10a0;color:#fff}.lp .faixa.roxa span{color:#d9ff1f}
+.lp .exp{padding:24px 0 32px}.lp .exp p{margin-top:14px;text-align:center;font-weight:800;font-size:clamp(18px,2.4vw,26px);color:#6d28d9}.lp .jornada .frase{margin-top:52px}
 </style>
 {% set img='img/lp/' %}{% set settings=settings|default({}) %}{% set avulsa=(settings.get('workshop_single_price_cents',5000)|int)//100 %}{% set pacote=(settings.get('workshop_pack_price_cents',12000)|int)//100 %}
 <div class="lp">
 <section class="hero"><div class="in g2"><div><span class="tag2">AI-FIRST DEVELOPMENT</span><h1>Transforme suas ideias em <em>aplicações reais.</em></h1><p>Aprenda a desenvolver sistemas e softwares utilizando Inteligência Artificial.</p><div class="pills"><span>⚡ Sem experiência prévia</span><span>🚀 Projetos reais</span><span>🧠 Aprendizado prático</span></div><a class="b" href="{{ url_for('education.workshops') }}">QUERO DESENVOLVER MEU SOFTWARE →</a></div><img src="{{ url_for('static',filename=img+'hero.jpg') }}" alt="Notebook com um painel de sistema"></div></section>
+<div class="faixa lima"><div class="in"><p class="frase"><span>NÃO DEPENDA DE TECNOLOGIA.</span> <span>DOMINE-A.</span></p></div></div>
 <section class="criar"><div class="in">
 <div class="topo"><span class="tag2">VOCÊ APRENDE E CRIA SOZINHO</span><h2>O que você vai aprender <span>a criar?</span></h2><p>Sistemas de verdade, feitos por você com ajuda da Inteligência Artificial. Aprenda o caminho e depois repita nas suas próprias ideias.</p></div>
 <div class="quatro">
@@ -67,15 +78,27 @@
 </div>
 <div class="topo"><a class="b r" href="{{ url_for('education.workshops') }}">QUERO APRENDER A CRIAR →</a></div>
 </div></section>
+<div class="faixa roxa"><div class="in"><p class="frase">NÃO SEJA APENAS USUÁRIO. <span>SEJA CRIADOR.</span></p></div></div>
+<div class="in exp" style="padding-top:56px"><h2 class="frase"><span>NÃO É AULA GRAVADA.</span> <span>É APRENDIZADO ACOMPANHADO.</span></h2><p>ATÉ 5 PESSOAS POR AULA.</p></div>
 <section class="in mods">
 <div class="mod"><img class="art" src="{{ url_for('static',filename=img+'grupo.jpg') }}" alt=""><span class="tag2">MODALIDADE 01</span><h2 style="margin-top:14px">Oficinas práticas<br>em grupo</h2><p>Aprenda construindo um projeto do início ao fim, com acompanhamento.</p><ul><li>Projeto do catálogo</li><li>Encontro ao vivo de até 3h</li><li>Até 5 participantes</li></ul><div class="preco">R$ {{ avulsa }}<small>Por oficina. Pacote de 4 por R$ {{ pacote }}.</small></div><a class="b r" href="{{ url_for('education.workshops') }}">QUERO PARTICIPAR →</a></div>
 <div class="mod d"><img class="art" src="{{ url_for('static',filename=img+'ideia.jpg') }}" alt=""><span class="tag2">MODALIDADE 02</span><h2 style="margin-top:14px">Desenvolvimento<br>particular</h2><p>Tem uma ideia própria? Desenvolva seu projeto com orientação individual.</p><ul><li>Planejamento personalizado</li><li>Desenvolvimento por etapas</li><li>Testes e publicação</li></ul><div class="preco" style="font-size:26px">Valor personalizado<small>Definido conforme o projeto.</small></div><a class="b" href="{{ url_for('education.private_project') }}">QUERO DESENVOLVER MINHA IDEIA →</a></div>
 </section>
-<section class="sec"><div class="in passos"><div><h2>Da ideia à aplicação publicada.</h2><p>Nossa metodologia guia você em todas as etapas.</p></div>{% for t in ['Planejamento da ideia','Pesquisa e viabilidade','Construção com IA','Testes e melhorias','Publicação'] %}<div class="passo"><b>{{ loop.index }}</b><br>{{ t }}</div>{% endfor %}</div></section>
-<section class="proj" id="projetos"><div class="in g2"><div><h2>O que dá para construir com a metodologia</h2><p style="margin-bottom:20px">Exemplos de sistemas e aplicativos.</p><a class="b o" href="{{ url_for('education.workshops') }}">Conheça as oficinas →</a></div><img src="{{ url_for('static',filename=img+'projetos.jpg') }}" alt="Exemplos de aplicações"></div></section>
+<section class="jornada"><div class="in"><div class="topo"><span class="tag2">COMO VOCÊ VAI APRENDER</span><h2>Da ideia à aplicação <span>publicada.</span></h2><p>Cinco etapas, na ordem. Em cada uma você avança um degrau no seu próprio projeto.</p></div>
+<ol class="escada">
+{% for icone,titulo,texto,resultado in [
+('M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z','Planejamento da ideia','Você define o problema, quem vai usar e o que o sistema precisa fazer.','Um plano do projeto'),
+('M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3','Pesquisa e viabilidade','Vê o que já existe, escolhe as ferramentas e corta o que não cabe agora.','Um caminho possível'),
+('M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16','Construção com IA','Orienta a IA, lê o que ela gerou e monta o sistema parte por parte.','A primeira versão'),
+('M22 11.5V12a10 10 0 1 1-6-9.2M8 11l4 4L22 4','Testes e melhorias','Usa como um cliente usaria, encontra as falhas e corrige.','Um sistema que funciona'),
+('M5 15c-1.5 1.3-2 5-2 5s3.7-.5 5-2M9 15l-3-3c2-6 7-10 15-10 0 8-4 13-10 15zM15 9h.01','Publicação','Coloca no ar, com um endereço para abrir e mostrar a quem quiser.','Seu software online')] %}
+<li class="degrau" style="--n:{{ loop.index0 }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ icone }}"/></svg><h3>{{ titulo }}</h3><p>{{ texto }}</p><p class="sai">Você sai com<b>{{ resultado }}</b></p></li>
+{% endfor %}
+</ol><p class="frase">A FERRAMENTA MUDA. <span style="color:#6d28d9">SUA CAPACIDADE PERMANECE.</span></p></div></section>
+<section class="proj" id="projetos"><div class="in g2"><div><h2>MENOS CONSUMO.<br><em>MAIS CRIAÇÃO.</em></h2><p style="margin-bottom:20px">Exemplos de sistemas e aplicativos que dá para construir com a metodologia.</p><a class="b o" href="{{ url_for('education.workshops') }}">Conheça as oficinas →</a></div><img src="{{ url_for('static',filename=img+'projetos.jpg') }}" alt="Exemplos de aplicações"></div></section>
 <section class="sec" id="faq"><div class="in fim"><div><h2>Perguntas<br>frequentes</h2><p>Tire suas dúvidas antes de começar.</p></div><div>
 {% for q,r in [('Preciso saber programar?','Não. Você não precisa de experiência prévia.'),('Posso usar o ChatGPT gratuito?','Dá para começar com a versão gratuita, que tem limites de uso.'),('O software será meu?','Sim, o projeto que você constrói é seu.'),('Como funcionam as aulas?','São encontros ao vivo de até 3h, com até 5 participantes.')] %}<details><summary>{{ q }}</summary><p>{{ r }}</p></details>{% endfor %}</div></div>
-<div class="in"><div class="cta"><img src="{{ url_for('static',filename=img+'foguete.jpg') }}" alt=""><div><h2>Sua próxima ideia pode ser seu próximo <em>software.</em></h2><p style="margin-bottom:18px">Comece aprendendo a construir. Descubra o que você pode criar com Inteligência Artificial.</p><a class="b" href="{{ url_for('education.workshops') }}">ESCOLHER MINHA AULA →</a></div></div></div></section>
+<div class="in"><div class="cta"><img src="{{ url_for('static',filename=img+'foguete.jpg') }}" alt=""><div><h2>NÃO ESPERE A SOLUÇÃO. <em>CONSTRUA.</em></h2><p style="margin-bottom:18px">Comece aprendendo a construir. Descubra o que você pode criar com Inteligência Artificial.</p><a class="b" href="{{ url_for('education.workshops') }}">ESCOLHER MINHA AULA →</a></div></div></div></section>
 </div>
 {% elif page=='metodologia' %}
 <section class="hero"><div class="wrap"><div class="eyebrow">Metodologia Leanttro</div><h1>AI-First Development</h1><p>Desenvolvimento de software com Inteligência Artificial: metodologia, princípios e método de ensino.</p></div></section>
