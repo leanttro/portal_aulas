@@ -4,15 +4,24 @@
 .au .topo{background:radial-gradient(ellipse 50% 90% at 80% 50%,#6d35ff,transparent 70%),linear-gradient(115deg,#0d0736,#2a10a0);color:#fff;padding:44px 0 72px;clip-path:polygon(0 0,100% 0,100% 88%,0 100%)}
 .au .topo h1{color:#fff;font-size:clamp(32px,5vw,54px);line-height:1.05;margin:14px 0}.au .topo p{color:#e4dcff}
 .au .selo{background:#d9ff1f;color:#140a3a;border-radius:20px;padding:6px 16px;font-weight:800;font-size:13px}
-.au h2{margin:32px 0 16px}.au .cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}
-.au .ev{display:flex;flex-wrap:wrap;gap:16px;align-content:flex-start;align-items:center;background:#fff;border-radius:20px;padding:16px;box-shadow:0 12px 30px #3b1d8a1a}
-.au .foto{width:100%;height:140px;object-fit:contain}
+.au h2{margin:32px 0 16px}.au .cal{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,350px));justify-content:center;gap:18px}
+.au .ev{display:flex;flex-direction:column;gap:14px;background:#fff;border:2px solid transparent;border-radius:22px;padding:16px;box-shadow:0 14px 34px #3b1d8a24}.au .ev:hover,.au .ev:focus-visible{border-color:#6d28d9}
+.au .foto{display:block;width:100%;height:160px;object-fit:contain}.au .vazia{display:grid;place-items:center;border-radius:14px;background:linear-gradient(135deg,#ede9fe,#d9ccff)}.au .vazia svg{width:64px;height:64px;fill:none;stroke:#6d28d9;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.au .info{display:flex;gap:16px;align-items:center}.au .ir{margin-top:auto;text-align:center;border-radius:40px;padding:15px;background:#6d28d9;color:#fff;font-weight:800;box-shadow:0 8px 20px #6d28d94d}.au .ev:hover .ir{background:#d9ff1f;color:#140a3a}
 .au .dia{min-width:72px;text-align:center;border-radius:14px;padding:10px 0;background:linear-gradient(135deg,#140a45,#4c1d95);color:#fff;font-weight:800;font-size:12px}.au .dia b{display:block;font-size:30px;color:#d9ff1f;line-height:1.1}
 .au .txt{flex:1;min-width:0}.au .ev strong{display:block;font-size:17px}.au .ev small{display:block;margin-top:4px;color:#5b5175}
 .au .caixa{background:#fff;border-radius:22px;padding:26px;margin-top:24px;box-shadow:0 12px 30px #3b1d8a1a}
 .au .b{display:inline-block;border:0;cursor:pointer;border-radius:40px;padding:15px 28px;font-weight:800;background:#d9ff1f;color:#140a3a}
+.au .hero2{position:relative;overflow:hidden;color:#fff;padding:56px 0 100px;background:radial-gradient(ellipse 45% 70% at 76% 45%,#6d35ff,transparent 72%),linear-gradient(115deg,#0d0736,#1c0f63 55%,#3113a8)}
+.au .hero2:before{content:"";position:absolute;right:-60px;top:-50px;width:60px;height:300px;transform:rotate(42deg);background:#d9ff1f}
+.au .hero2:after{content:"";position:absolute;left:-5%;right:-5%;bottom:-46px;height:90px;background:#f6f3ff;border-radius:50% 50% 0 0;transform:rotate(-1.5deg);border-top:8px solid #7c3aed}
+.au .hero2 .in{position:relative;z-index:1;display:grid;grid-template-columns:1.15fr 1fr;gap:24px;align-items:center}.au .hero2 h1{color:#fff;font-size:clamp(40px,6vw,70px);line-height:1.02;margin:18px 0}.au .hero2 p{font-size:19px;line-height:1.6;color:#e4dcff;max-width:520px}
+.au .trio{display:flex;flex-wrap:wrap;gap:22px;margin-top:28px}.au .trio span{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px}.au .trio svg{width:46px;height:46px;padding:11px;border-radius:13px;background:linear-gradient(135deg,#8b5cf6,#5b21b6);fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.au .arte{width:100%;max-width:460px;justify-self:center}
+.au .titulo{text-align:center;margin:34px 0 28px}.au .titulo h2{font-size:clamp(30px,4.4vw,48px);margin:0 0 8px}.au .titulo h2 span{color:#6d28d9}.au .titulo:before{content:"";display:block;width:56px;height:6px;border-radius:6px;background:#6d28d9;margin:0 auto 18px}
+@media(max-width:900px){.au .hero2 .in{grid-template-columns:1fr}.au .arte{max-width:300px}.au .hero2{padding-top:36px}.au .hero2:before{display:none}}
 </style>
-{% macro evento(w) %}<a class="ev" href="{{ url_for('education.workshop_page',wid=w.id) }}">{% if w.image_url %}<img class="foto" src="{{ w.image_url }}" alt="">{% endif %}<span class="dia">{{ ['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'][w.starts_at[5:7]|int-1] }}<b>{{ w.starts_at[8:10] }}</b>{{ w.starts_at[11:16] }}</span><span class="txt"><strong>{{ w.title }}</strong><small>{{ w.project or 'Projeto prático' }}</small><small>{% if w.booked<w.capacity %}{{ w.capacity-w.booked }} vaga(s) · Ver aula →{% else %}Lotada · Ver aula →{% endif %}</small></span></a>{% endmacro %}
+{% macro evento(w) %}<a class="ev" href="{{ url_for('education.workshop_page',wid=w.id) }}">{% if w.image_url %}<img class="foto" src="{{ w.image_url }}" alt="">{% else %}<span class="foto vazia" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg></span>{% endif %}<span class="info"><span class="dia">{{ ['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'][w.starts_at[5:7]|int-1] }}<b>{{ w.starts_at[8:10] }}</b>{{ w.starts_at[11:16] }}</span><span class="txt"><strong>{{ w.title }}</strong><small>{{ w.project or 'Projeto prático' }}</small><small>{% if w.booked<w.capacity %}{{ w.capacity-w.booked }} vaga(s){% else %}Lotada{% endif %}</small></span></span><span class="ir">Ver a aula →</span></a>{% endmacro %}
 {% if page=='index' %}
 <style>
 .lp{background:#f6f3ff;color:#140a3a;overflow:hidden}.lp .in{max-width:1120px;margin:auto;padding:0 24px}
@@ -150,8 +159,18 @@
 {% elif page=='perfil' %}
 <section class="section soft"><div class="wrap"><form class="form" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><h2>Meu perfil</h2><div class="field"><label>Nome</label><input name="name" value="{{ current_user.name }}" required></div><div class="field"><label>E-mail (não editável)</label><input value="{{ current_user.email }}" disabled></div><div class="field"><label>WhatsApp</label><input name="whatsapp" value="{{ current_user.whatsapp }}" required></div><button class="btn primary">Salvar alterações</button></form></div></section>
 {% elif page=='oficinas' %}
-<div class="au"><section class="topo"><div class="in"><span class="selo">CALENDÁRIO DE AULAS</span><h1>Escolha o que você vai criar.</h1><p>Encontros ao vivo, em grupos de até 5 pessoas. Clique em uma aula para ver o que vai ter nela.</p></div></section>
-<div class="in"><h2>Próximas aulas</h2><div class="cal">{% for w in workshops %}{{ evento(w) }}{% else %}<p>Em breve teremos novas datas.</p>{% endfor %}</div>
+<div class="au"><section class="hero2"><div class="in"><div><span class="selo">AI-FIRST DEVELOPMENT</span><h1>Escolha a aula ideal para você.</h1><p>Aprenda a desenvolver sistemas e aplicações com Inteligência Artificial, em encontros ao vivo de até 5 pessoas.</p>
+<div class="trio">{% for icone,texto in [('M5 15c-1.500 1.300-2 5-2 5s3.700-.500 5-2M9 15l-3-3c2-6 7-10 15-10 0 8-4 13-10 15zM15 9h.01','Projetos reais'),('M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16','Com IA'),('M12 3l2.700 5.600 6.100.900-4.400 4.300 1 6.100L12 17l-5.400 2.900 1-6.100-4.400-4.300 6.100-.900z','Sem experiência prévia')] %}<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ icone }}"/></svg>{{ texto }}</span>{% endfor %}</div></div>
+<svg class="arte" viewBox="0 0 460 360" aria-hidden="true">
+<defs><linearGradient id="cubo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#4c1d95"/></linearGradient></defs>
+<ellipse cx="230" cy="190" rx="200" ry="62" transform="rotate(-14 230 190)" fill="none" stroke="#8b5cf6" stroke-width="5"/>
+<g transform="rotate(10 235 175)"><rect x="160" y="112" width="170" height="160" rx="36" fill="#3b1591"/><rect x="142" y="94" width="170" height="160" rx="36" fill="url(#cubo)" stroke="#c4b5fd" stroke-width="3"/><path d="M205 136l62 38-62 38z" fill="#fff" stroke="#fff" stroke-width="14" stroke-linejoin="round"/></g>
+<path d="M36 214C60 262 190 268 300 232S436 150 424 134" fill="none" stroke="#d9ff1f" stroke-width="6" stroke-linecap="round"/>
+<g transform="rotate(-12 80 90)"><rect x="45" y="55" width="76" height="76" rx="18" fill="url(#cubo)"/><path d="M70 80l-13 13 13 13M96 80l13 13-13 13M89 76l-12 34" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g transform="rotate(14 395 280)"><rect x="358" y="244" width="72" height="72" rx="18" fill="url(#cubo)"/><path d="M380 266h28v28h-28zM387 266v-9M401 266v-9M387 303v-9M401 303v-9M380 273h-9M380 287h-9M417 273h-9M417 287h-9" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>
+<rect x="392" y="48" width="30" height="30" rx="8" fill="#7c3aed" transform="rotate(25 407 63)"/><rect x="70" y="290" width="26" height="26" rx="7" fill="#7c3aed" transform="rotate(-20 83 303)"/>
+</svg></div></section>
+<div class="in"><div class="titulo"><h2>Nossas <span>opções</span> de aulas</h2><p>Clique em uma aula para ver o que vai ter nela.</p></div><div class="cal">{% for w in workshops %}{{ evento(w) }}{% else %}<p>Em breve teremos novas datas.</p>{% endfor %}</div>
 <div class="caixa"><h3>Prefere desenvolver sua própria ideia?</h3><p style="margin-bottom:14px">Acompanhamento individual, com planejamento e etapas.</p><a class="b" href="{{ url_for('education.private_project') }}">Pedir acompanhamento</a></div></div></div>
 {% elif page=='aula' %}
 <div class="au"><section class="topo"><div class="in"><span class="selo">AULA AO VIVO</span><h1>{{ w.title }}</h1><p>{{ w.starts_at[8:10] }}/{{ w.starts_at[5:7] }}/{{ w.starts_at[0:4] }} às {{ w.starts_at[11:16] }} · {{ w.duration_minutes }} minutos · {{ w.booked }}/{{ w.capacity }} participantes</p>
