@@ -63,6 +63,10 @@
 .lp .quem{background:#fff;padding:64px 0}.lp .quem .in{display:grid;grid-template-columns:1.1fr 1fr;gap:48px;align-items:center}.lp .quem h2{font-size:clamp(30px,4vw,46px);margin:18px 0}.lp .quem p{font-size:17px;line-height:1.7}.lp .quem .tudo{margin-top:18px;font-weight:900;font-size:24px;color:#6d28d9}
 .lp .quem ul{list-style:none;padding:0;margin:0;display:grid;gap:14px}.lp .quem li{background:#f6f3ff;border-radius:18px;padding:20px 22px;line-height:1.6}.lp .quem li b{display:block;font-size:19px;color:#4c1d95}
 @media(max-width:900px){.lp .quem .in{grid-template-columns:1fr;gap:28px}.lp .quem{padding:44px 0}}
+.lp .proj{padding:64px 0}.lp .proj h2{font-size:clamp(32px,5vw,54px)}.lp .galeria{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin:32px 0}
+.lp .galeria article{background:#1c1259;border-radius:20px;padding:14px 14px 20px}.lp .galeria article:first-child{grid-column:span 2}.lp .galeria img{width:100%;height:220px;object-fit:cover;object-position:top;border-radius:12px;background:#2a1c70}.lp .galeria article:first-child img{height:220px}
+.lp .galeria h3{font-size:21px;margin:14px 6px 6px}.lp .galeria p{margin:0 6px;line-height:1.55;color:#d8d0ff}.lp .galeria a{display:inline-block;margin:12px 6px 0;color:#d9ff1f;font-weight:800}
+@media(max-width:900px){.lp .galeria{grid-template-columns:1fr}.lp .galeria article:first-child{grid-column:auto}}
 </style>
 {% set img='img/lp/' %}{% set settings=settings|default({}) %}{% set avulsa=(settings.get('workshop_single_price_cents',5000)|int)//100 %}{% set pacote=(settings.get('workshop_pack_price_cents',12000)|int)//100 %}
 <div class="lp">
@@ -108,7 +112,18 @@
 <li class="degrau" style="--n:{{ loop.index0 }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ icone }}"/></svg><h3>{{ titulo }}</h3><p>{{ texto }}</p><p class="sai">Você sai com<b>{{ resultado }}</b></p></li>
 {% endfor %}
 </ol><p class="frase">A FERRAMENTA MUDA. <span style="color:#6d28d9">SUA CAPACIDADE PERMANECE.</span></p></div></section>
-<section class="proj" id="projetos"><div class="in g2"><div><h2>MENOS CONSUMO.<br><em>MAIS CRIAÇÃO.</em></h2><p style="margin-bottom:20px">Exemplos de sistemas e aplicativos que dá para construir com a metodologia.</p><a class="b o" href="{{ url_for('education.workshops') }}">Conheça as oficinas →</a></div><img src="{{ url_for('static',filename=img+'projetos.jpg') }}" alt="Exemplos de aplicações"></div></section>
+<section class="proj" id="projetos"><div class="in"><h2>MENOS CONSUMO.<br><em>MAIS CRIAÇÃO.</em></h2><p>Projetos reais, para você ver o que dá para construir.</p>
+{% set d='https://directus.leanttro.com/assets/' %}{% set q='?width=900&quality=75&format=webp' %}
+<div class="galeria">
+{% for nome,texto,foto,link in [
+('Automação Gráfica','IA resolvendo um problema real das gráficas: preparo de produção em minutos.',d~'de11c786-c23d-4296-8a0c-344096bc1796'~q,''),
+('Feiras de Rua','Guia de feiras de São Paulo com busca, mapa e chatbot.',d~'5b0db2ab-689e-48f4-97a1-a341f5ae86e1'~q,'https://www.feirasderua.com.br/'),
+('Guia do Rodízio','Rodízios por localização, com avaliações e comunidade.','https://res.cloudinary.com/evwhdqmt/image/upload/f_auto,q_auto,w_900/v1794838627/fe01feb5-2c49-4a58-925e-296a80be7256.png',''),
+('Marketing OS','Prospecção, conteúdo com IA, CRM e campanhas no mesmo lugar.',d~'e5fe2321-b3eb-4710-8b92-63b15ef99072'~q,''),
+('Julia Theila','Site profissional para uma nutricionista, com a identidade dela.',d~'a222a6c1-acff-438b-8191-41c4eefbaac6'~q,'https://www.juliatheila.com.br/')] %}
+<article><img src="{{ foto }}" alt="Tela do projeto {{ nome }}" loading="lazy"><h3>{{ nome }}</h3><p>{{ texto }}</p>{% if link %}<a href="{{ link }}" target="_blank" rel="noopener">Abrir o site ↗</a>{% endif %}</article>
+{% endfor %}
+</div><a class="b o" href="{{ url_for('education.workshops') }}">Conheça as oficinas →</a></div></section>
 <section class="sec" id="faq"><div class="in fim"><div><h2>Perguntas<br>frequentes</h2><p>Tire suas dúvidas antes de começar.</p></div><div>
 {% for q,r in [('Preciso saber programar?','Não. Você não precisa de experiência prévia.'),('Posso usar o ChatGPT gratuito?','Dá para começar com a versão gratuita, que tem limites de uso.'),('O software será meu?','Sim, o projeto que você constrói é seu.'),('Como funcionam as aulas?','São encontros ao vivo de até 3h, com até 5 participantes.')] %}<details><summary>{{ q }}</summary><p>{{ r }}</p></details>{% endfor %}</div></div>
 <div class="in"><div class="cta"><img src="{{ url_for('static',filename=img+'foguete.jpg') }}" alt=""><div><h2>NÃO ESPERE A SOLUÇÃO. <em>CONSTRUA.</em></h2><p style="margin-bottom:18px">Comece aprendendo a construir. Descubra o que você pode criar com Inteligência Artificial.</p><a class="b" href="{{ url_for('education.workshops') }}">ESCOLHER MINHA AULA →</a></div></div></div></section>
