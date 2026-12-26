@@ -39,7 +39,7 @@
 @media(min-width:901px){.lp .hero .g2{grid-template-columns:1fr 1.25fr}.lp .hero img{width:138%;max-width:138%;margin-left:-10%;-webkit-mask-image:radial-gradient(closest-side,#000 80%,transparent 112%);mask-image:radial-gradient(closest-side,#000 80%,transparent 112%)}}
 @media(max-width:900px){.lp .hero:after{display:none}.lp .hero img{width:116%;max-width:116%;margin-left:-8%}}
 .lp .criar{padding:56px 0 72px}.lp .topo{text-align:center;max-width:760px;margin:0 auto}.lp .criar h2{font-size:clamp(34px,5.4vw,60px);margin:18px 0}.lp .criar h2 span{color:#6d28d9}.lp .topo p{font-size:18px}
-.lp .quatro{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:40px 0}.lp .quatro article{background:#fff;border-radius:24px;padding:22px;box-shadow:0 16px 40px #3b1d8a1f}.lp .quatro h3{font-size:26px;margin:20px 0 6px}
+.lp .quatro{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:40px 0}.lp .quatro article{background:#fff;border-radius:24px;padding:22px;box-shadow:0 16px 40px #3b1d8a1f}.lp .quatro h3{font-size:26px;margin:20px 0 6px;display:flex;align-items:center;gap:12px}.lp .ic{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:#6d28d9}.lp .ic svg{width:26px;height:26px;fill:none;stroke:#d9ff1f;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .lp .quatro ul{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:14px 0 0}.lp .quatro li{background:#ede9fe;color:#4c1d95;border-radius:20px;padding:7px 14px;font-size:13px;font-weight:700}
 .lp .tela{height:200px;border-radius:16px;background:linear-gradient(135deg,#140a45,#3b1d8a);padding:18px;color:#fff;display:flex;flex-direction:column;justify-content:center;gap:10px}
 .lp .linha{display:flex;align-items:center;gap:12px;background:#ffffff1a;border-radius:10px;padding:11px 14px;font-weight:700;font-size:14px}.lp .linha b{width:18px;height:18px;border-radius:5px;border:2px solid #d9ff1f}.lp .linha b.clientes{border:0;border-radius:50%;background:#a78bfa}.lp .linha em{margin-left:auto;width:54px;height:8px;border-radius:8px;background:#d9ff1f}
@@ -54,15 +54,15 @@
 <div class="topo"><span class="tag2">VOCÊ APRENDE E CRIA SOZINHO</span><h2>O que você vai aprender <span>a criar?</span></h2><p>Sistemas de verdade, feitos por você com ajuda da Inteligência Artificial. Aprenda o caminho e depois repita nas suas próprias ideias.</p></div>
 <div class="quatro">
 {% for icone,titulo,texto,itens,tipo in [
-('✅','Gerenciadores','Organize tarefas e processos do seu jeito.',['Cadastro de tarefas','Status e prazos','Lista com filtros'],'lista'),
-('📊','Sistemas financeiros','Controle receitas, despesas e saldo.',['Lançamentos','Gráficos do mês','Relatórios'],'grafico'),
-('👥','Mini CRMs','Cuide dos seus clientes e das suas vendas.',['Ficha do cliente','Histórico de contato','Funil de vendas'],'clientes'),
-('📅','Agendamentos','Crie seu próprio sistema de reservas.',['Agenda de horários','Reserva online','Confirmação'],'agenda')] %}
+('M10 6h11M10 12h11M10 18h11M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17','Gerenciadores','Organize tarefas e processos do seu jeito.',['Cadastro de tarefas','Status e prazos','Lista com filtros'],'lista'),
+('M3 3v18h18M7 15l4-5 3 3 6-7M15 6h5v5','Sistemas financeiros','Controle receitas, despesas e saldo.',['Lançamentos','Gráficos do mês','Relatórios'],'grafico'),
+('M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 3.5a4 4 0 0 1 0 7.5M18 14.5a6 6 0 0 1 4 5.5v1','Mini CRMs','Cuide dos seus clientes e das suas vendas.',['Ficha do cliente','Histórico de contato','Funil de vendas'],'clientes'),
+('M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM16 3v4M8 3v4M3 10h18M8.5 15.5l2.5 2.5 4.5-5','Agendamentos','Crie seu próprio sistema de reservas.',['Agenda de horários','Reserva online','Confirmação'],'agenda')] %}
 <article><div class="tela" aria-hidden="true">
 {% if tipo=='grafico' %}<div class="barras">{% for h in [35,55,45,75,60,90,80] %}<i style="height:{{ h }}%"></i>{% endfor %}</div>
 {% elif tipo=='agenda' %}<div class="dias">{% for d in range(1,22) %}<i{% if d in [3,9,11,18] %} class="on"{% endif %}>{{ d }}</i>{% endfor %}</div>
 {% else %}{% for l in (['Enviar proposta','Revisar contrato','Publicar site'] if tipo=='lista' else ['Ana Souza','Bruno Lima','Carla Dias']) %}<div class="linha"><b class="{{ tipo }}"></b>{{ l }}<em></em></div>{% endfor %}{% endif %}
-</div><h3>{{ icone }} {{ titulo }}</h3><p>{{ texto }}</p><ul>{% for x in itens %}<li>{{ x }}</li>{% endfor %}</ul></article>
+</div><h3><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="{{ icone }}"/></svg></span>{{ titulo }}</h3><p>{{ texto }}</p><ul>{% for x in itens %}<li>{{ x }}</li>{% endfor %}</ul></article>
 {% endfor %}
 </div>
 <div class="topo"><a class="b r" href="{{ url_for('education.workshops') }}">QUERO APRENDER A CRIAR →</a></div>
