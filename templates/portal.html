@@ -22,6 +22,8 @@
 .lp .hero .in{position:relative;z-index:1}.lp .hero h1{font-size:clamp(36px,4.6vw,56px)}
 .lp .hero img{-webkit-mask-image:radial-gradient(closest-side,#000 68%,transparent 100%);mask-image:radial-gradient(closest-side,#000 68%,transparent 100%)}
 @media(max-width:900px){.lp .g2,.lp .proj .g2,.lp .mods,.lp .fim{grid-template-columns:1fr}.lp .hero img{width:100%}.lp .cria,.lp .passos{grid-template-columns:1fr 1fr}.lp .cria>div,.lp .passos>div:first-child{grid-column:1/-1}.lp .art{width:80px}.lp .mod h2{padding-right:80px}.lp .cta{flex-direction:column;text-align:center}}
+@media(min-width:901px){.lp .hero .g2{grid-template-columns:1fr 1.25fr}.lp .hero img{width:138%;max-width:138%;margin-left:-10%;-webkit-mask-image:radial-gradient(closest-side,#000 80%,transparent 112%);mask-image:radial-gradient(closest-side,#000 80%,transparent 112%)}}
+@media(max-width:900px){.lp .hero:after{display:none}.lp .hero img{width:116%;max-width:116%;margin-left:-8%}}
 </style>
 {% set img='img/lp/' %}{% set settings=settings|default({}) %}{% set avulsa=(settings.get('workshop_single_price_cents',5000)|int)//100 %}{% set pacote=(settings.get('workshop_pack_price_cents',12000)|int)//100 %}
 <div class="lp">
