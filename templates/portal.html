@@ -56,6 +56,10 @@
 .lp .frase{font-size:clamp(28px,4.4vw,52px);font-weight:800;line-height:1.1;text-align:center;letter-spacing:-.5px;margin:0;text-wrap:balance}.lp .frase span{display:block}
 .lp .faixa{padding:48px 0}.lp .faixa.lima{background:#d9ff1f;color:#140a3a}.lp .faixa.roxa{background:#2a10a0;color:#fff}.lp .faixa.roxa span{color:#d9ff1f}
 .lp .exp{padding:24px 0 32px}.lp .exp p{margin-top:14px;text-align:center;font-weight:800;font-size:clamp(18px,2.4vw,26px);color:#6d28d9}.lp .jornada .frase{margin-top:52px}
+.lp .balao{align-self:flex-start;background:#ffffff1f;border-radius:14px;padding:10px 14px;font-size:13px;font-weight:700}.lp .balao.eu{align-self:flex-end;background:#d9ff1f;color:#140a3a}
+.lp .pagina{background:#fff;color:#140a3a;border-radius:10px;padding:18px;display:flex;flex-direction:column;align-items:center;gap:12px}.lp .pagina i{width:80%;height:8px;border-radius:8px;background:#ddd2ff}.lp .pagina i.curta{width:55%}.lp .pagina em{background:#6d28d9;color:#fff;border-radius:20px;padding:7px 18px;font-size:12px;font-weight:800}
+.lp .quatro h3{font-size:22px}@media(min-width:901px){.lp .quatro{grid-template-columns:repeat(3,1fr)}}
+.lp .pacote{background:#140a45;color:#fff;border-radius:20px;padding:22px 24px}.lp .pacote strong{font-size:22px}.lp .pacote .valor{font-size:clamp(52px,7vw,72px);font-weight:900;line-height:1.1;color:#d9ff1f}.lp .avulsa{margin:12px 0 20px;font-size:14px}
 </style>
 {% set img='img/lp/' %}{% set settings=settings|default({}) %}{% set avulsa=(settings.get('workshop_single_price_cents',5000)|int)//100 %}{% set pacote=(settings.get('workshop_pack_price_cents',12000)|int)//100 %}
 <div class="lp">
@@ -68,10 +72,14 @@
 ('M10 6h11M10 12h11M10 18h11M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17','Gerenciadores','Organize tarefas e processos do seu jeito.',['Cadastro de tarefas','Status e prazos','Lista com filtros'],'lista'),
 ('M3 3v18h18M7 15l4-5 3 3 6-7M15 6h5v5','Sistemas financeiros','Controle receitas, despesas e saldo.',['Lançamentos','Gráficos do mês','Relatórios'],'grafico'),
 ('M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 3.5a4 4 0 0 1 0 7.5M18 14.5a6 6 0 0 1 4 5.5v1','Mini CRMs','Cuide dos seus clientes e das suas vendas.',['Ficha do cliente','Histórico de contato','Funil de vendas'],'clientes'),
-('M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM16 3v4M8 3v4M3 10h18M8.5 15.5l2.5 2.5 4.5-5','Agendamentos','Crie seu próprio sistema de reservas.',['Agenda de horários','Reserva online','Confirmação'],'agenda')] %}
+('M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM16 3v4M8 3v4M3 10h18M8.5 15.5l2.5 2.5 4.5-5','Agendamentos','Crie seu próprio sistema de reservas.',['Agenda de horários','Reserva online','Confirmação'],'agenda'),
+('M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 21l1.9-5.6A8.5 8.5 0 1 1 21 11.5zM8 11.5h.01M12 12h.01M16 11.5h.01','Chatbots','Atenda seus clientes com um assistente que responde por você.',['Perguntas frequentes','Respostas com IA','Captura de contatos'],'chat'),
+('M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM3 9h18M7 13h7M7 16h4','Sites profissionais','Crie landing pages para apresentar e vender seu trabalho.',['Landing pages','Botão de contato','Funciona no celular'],'site')] %}
 <article><div class="tela" aria-hidden="true">
 {% if tipo=='grafico' %}<div class="barras">{% for h in [35,55,45,75,60,90,80] %}<i style="height:{{ h }}%"></i>{% endfor %}</div>
 {% elif tipo=='agenda' %}<div class="dias">{% for d in range(1,22) %}<i{% if d in [3,9,11,18] %} class="on"{% endif %}>{{ d }}</i>{% endfor %}</div>
+{% elif tipo=='chat' %}<span class="balao">Vocês atendem hoje?</span><span class="balao eu">Sim! Quer agendar um horário?</span><span class="balao">Quero!</span>
+{% elif tipo=='site' %}<div class="pagina"><i></i><b>Seu negócio aqui</b><i class="curta"></i><em>Fale comigo</em></div>
 {% else %}{% for l in (['Enviar proposta','Revisar contrato','Publicar site'] if tipo=='lista' else ['Ana Souza','Bruno Lima','Carla Dias']) %}<div class="linha"><b class="{{ tipo }}"></b>{{ l }}<em></em></div>{% endfor %}{% endif %}
 </div><h3><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="{{ icone }}"/></svg></span>{{ titulo }}</h3><p>{{ texto }}</p><ul>{% for x in itens %}<li>{{ x }}</li>{% endfor %}</ul></article>
 {% endfor %}
@@ -81,7 +89,7 @@
 <div class="faixa roxa"><div class="in"><p class="frase">NÃO SEJA APENAS USUÁRIO. <span>SEJA CRIADOR.</span></p></div></div>
 <div class="in exp" style="padding-top:56px"><h2 class="frase"><span>NÃO É AULA GRAVADA.</span> <span>É APRENDIZADO ACOMPANHADO.</span></h2><p>ATÉ 5 PESSOAS POR AULA.</p></div>
 <section class="in mods">
-<div class="mod"><img class="art" src="{{ url_for('static',filename=img+'grupo.jpg') }}" alt=""><span class="tag2">MODALIDADE 01</span><h2 style="margin-top:14px">Oficinas práticas<br>em grupo</h2><p>Aprenda construindo um projeto do início ao fim, com acompanhamento.</p><ul><li>Projeto do catálogo</li><li>Encontro ao vivo de até 3h</li><li>Até 5 participantes</li></ul><div class="preco">R$ {{ avulsa }}<small>Por oficina. Pacote de 4 por R$ {{ pacote }}.</small></div><a class="b r" href="{{ url_for('education.workshops') }}">QUERO PARTICIPAR →</a></div>
+<div class="mod"><img class="art" src="{{ url_for('static',filename=img+'grupo.jpg') }}" alt=""><span class="tag2">MODALIDADE 01</span><h2 style="margin-top:14px">Oficinas práticas<br>em grupo</h2><p>Aprenda construindo um projeto do início ao fim, com acompanhamento.</p><ul><li>Você escolhe as aulas que quer fazer</li><li>Encontros ao vivo de até 3h</li><li>Até 5 participantes</li></ul><div class="pacote"><strong>4 aulas de 3h</strong><div class="valor">R$ {{ pacote }}</div><span>Sai por R$ {{ pacote//4 }} cada aula{% if avulsa*4>pacote %}. Você economiza R$ {{ avulsa*4-pacote }}{% endif %}.</span></div><p class="avulsa">Ou aula avulsa por R$ {{ avulsa }}.</p><a class="b r" href="{{ url_for('education.workshops') }}">ESCOLHER E AGENDAR →</a></div>
 <div class="mod d"><img class="art" src="{{ url_for('static',filename=img+'ideia.jpg') }}" alt=""><span class="tag2">MODALIDADE 02</span><h2 style="margin-top:14px">Desenvolvimento<br>particular</h2><p>Tem uma ideia própria? Desenvolva seu projeto com orientação individual.</p><ul><li>Planejamento personalizado</li><li>Desenvolvimento por etapas</li><li>Testes e publicação</li></ul><div class="preco" style="font-size:26px">Valor personalizado<small>Definido conforme o projeto.</small></div><a class="b" href="{{ url_for('education.private_project') }}">QUERO DESENVOLVER MINHA IDEIA →</a></div>
 </section>
 <section class="jornada"><div class="in"><div class="topo"><span class="tag2">COMO VOCÊ VAI APRENDER</span><h2>Da ideia à aplicação <span>publicada.</span></h2><p>Cinco etapas, na ordem. Em cada uma você avança um degrau no seu próprio projeto.</p></div>
