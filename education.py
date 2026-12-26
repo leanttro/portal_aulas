@@ -1,4 +1,5 @@
 """Módulo incremental da frente educacional Leanttro. Mantém o núcleo legado intacto."""
+import secrets
 from datetime import datetime
 from flask import Blueprint, render_template, request, redirect, url_for, flash, abort
 from app import app, db, current_user, login_required, admin_required
@@ -27,7 +28,7 @@ def init_education_db():
 @education.route('/oficinas')
 def workshops():
     rows=db().execute("""SELECT w.*,(SELECT COUNT(*) FROM workshop_enrollments e WHERE e.workshop_id=w.id AND e.status IN ('confirmed','pending_payment')) booked FROM workshops w WHERE w.status IN ('planned','open','full') ORDER BY w.starts_at""").fetchall()
-    return render_template('oficinas.html',workshops=rows)
+    return render_template("portal.html", page="oficinas",workshops=rows)
 
 @education.route('/oficina/<int:wid>/solicitar',methods=['POST'])
 @login_required
@@ -61,7 +62,9 @@ def my_participations():
     purchases=conn.execute('SELECT * FROM purchase_requests WHERE user_id=? ORDER BY created_at DESC',(uid,)).fetchall()
     ledger=conn.execute('SELECT * FROM credit_ledger WHERE user_id=? ORDER BY created_at DESC',(uid,)).fetchall()
     settings={r['key']:r['value'] for r in conn.execute('SELECT * FROM portal_settings')}
-    return render_template('minhas_participacoes.html',credit=credit,enrollments=enrollments,purchases=purchases,ledger=ledger,settings=settings)
+    available=conn.execute("""SELECT w.*,(SELECT COUNT(*) FROM workshop_enrollments x WHERE x.workshop_id=w.id AND x.status IN ('confirmed','pending_payment')) booked FROM workshops w
+        WHERE w.status='open' AND w.id NOT IN (SELECT workshop_id FROM workshop_enrollments WHERE user_id=? AND status IN ('confirmed','pending_payment')) ORDER BY w.starts_at""",(uid,)).fetchall()
+    return render_template("portal.html", page="minhas_participacoes",credit=credit,enrollments=enrollments,purchases=purchases,ledger=ledger,settings=settings,available=available)
 
 @education.route('/desenvolvimento-particular',methods=['GET','POST'])
 @login_required
@@ -73,7 +76,7 @@ def private_project():
             db().execute('INSERT INTO private_project_requests(user_id,title,description,desired_outcome,created_at,updated_at) VALUES(?,?,?,?,?,?)',(current_user()['id'],title,description,request.form.get('desired_outcome','').strip(),now(),now())); db().commit()
             flash('Solicitação enviada para análise.','success'); return redirect(url_for('education.private_project'))
     mine=db().execute('SELECT * FROM private_project_requests WHERE user_id=? ORDER BY created_at DESC',(current_user()['id'],)).fetchall()
-    return render_template('desenvolvimento_particular.html',mine=mine)
+    return render_template("portal.html", page="desenvolvimento_particular",mine=mine)
 
 @education.route('/admin/educacao/oficina/<int:wid>',methods=['GET','POST'])
 @admin_required
@@ -87,7 +90,7 @@ def edit_workshop(wid):
             flash('Confira os campos. A duração máxima é 180 minutos, a capacidade máxima é 5 e ela não pode ficar abaixo das inscrições existentes.','error')
         else:
             conn.execute('UPDATE workshops SET title=?,description=?,project=?,image_url=?,starts_at=?,duration_minutes=?,capacity=?,objective=?,topics=?,materials=?,meeting_url=? WHERE id=?',(request.form.get('title','').strip(),request.form.get('description',''),request.form.get('project',''),request.form.get('image_url',''),request.form.get('starts_at',''),duration,cap,request.form.get('objective',''),request.form.get('topics',''),request.form.get('materials',''),request.form.get('meeting_url',''),wid)); conn.commit(); flash('Oficina atualizada.','success'); return redirect(url_for('education.education_admin'))
-    return render_template('editar_oficina.html',w=w)
+    return render_template("admin.html", page="editar",w=w)
 
 @education.route('/admin/educacao',methods=['GET','POST'])
 @admin_required
@@ -99,7 +102,7 @@ def education_admin():
             if action=='workshop':
                 duration=int(request.form.get('duration','180')); cap=int(request.form.get('capacity','5'))
                 if duration<1 or duration>180 or cap<1 or cap>5 or not request.form.get('title','').strip() or not request.form.get('starts_at'): raise ValueError('Confira título, data, duração (máximo 3 horas) e capacidade (máximo 5).')
-                conn.execute('INSERT INTO workshops(title,description,project,image_url,starts_at,duration_minutes,capacity,objective,topics,materials,meeting_url,status,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)',(request.form['title'].strip(),request.form.get('description',''),request.form.get('project',''),request.form.get('image_url',''),request.form['starts_at'],duration,cap,request.form.get('objective',''),request.form.get('topics',''),request.form.get('materials',''),request.form.get('meeting_url',''),request.form.get('status','open'),now())); conn.commit(); flash('Oficina cadastrada.','success')
+                conn.execute('INSERT INTO workshops(title,description,project,image_url,starts_at,duration_minutes,capacity,objective,topics,materials,meeting_url,status,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)',(request.form['title'].strip(),request.form.get('description',''),request.form.get('project',''),request.form.get('image_url',''),request.form['starts_at'],duration,cap,request.form.get('objective',''),request.form.get('topics',''),request.form.get('materials',''),request.form.get('meeting_url','').strip() or 'https://meet.jit.si/leanttro-'+secrets.token_hex(6),request.form.get('status','open'),now())); conn.commit(); flash('Oficina cadastrada.','success')
             elif action=='purchase':
                 pid=int(request.form['id']); conn.execute('BEGIN IMMEDIATE'); p=conn.execute("SELECT * FROM purchase_requests WHERE id=? AND status='pending'",(pid,)).fetchone()
                 if p and request.form.get('decision')=='confirm':
@@ -136,6 +139,8 @@ def education_admin():
                 values={'workshop_single_price_cents':str(single),'workshop_pack_price_cents':str(pack),'payment_instructions':request.form.get('instructions','').strip()}
                 for k,v in values.items(): conn.execute('INSERT INTO portal_settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',(k,v))
                 conn.commit(); flash('Preços e instruções atualizados.','success')
+            elif action=='content':
+                conn.execute('INSERT INTO contents(title,summary,body,url,access_level,created_at) VALUES(?,?,?,?,?,?)',(request.form.get('title',''),request.form.get('summary',''),request.form.get('body',''),request.form.get('url',''),request.form.get('access_level','public'),now())); conn.commit(); flash('Material publicado.','success')
             elif action=='private':
                 rid=int(request.form['id']); status=request.form.get('status')
                 if status not in ('reviewing','contacted','approved','rejected'): raise ValueError('Status inválido.')
@@ -151,7 +156,7 @@ def education_admin():
     private=conn.execute('SELECT r.*,u.name,u.email FROM private_project_requests r JOIN users u ON u.id=r.user_id ORDER BY r.created_at DESC').fetchall()
     attendees=conn.execute("SELECT e.*,u.name,u.email,w.title workshop_title FROM workshop_enrollments e JOIN users u ON u.id=e.user_id JOIN workshops w ON w.id=e.workshop_id WHERE e.status='confirmed' ORDER BY w.starts_at DESC").fetchall()
     settings={r['key']:r['value'] for r in conn.execute('SELECT * FROM portal_settings')}; contents=conn.execute('SELECT * FROM contents ORDER BY created_at DESC LIMIT 20').fetchall()
-    return render_template('admin_educacao.html',workshops=workshops,enrollments=enrollments,purchases=purchases,users=users,ledger=ledger,private=private,attendees=attendees,settings=settings,contents=contents)
+    return render_template("admin.html", page="painel",workshops=workshops,enrollments=enrollments,purchases=purchases,users=users,ledger=ledger,private=private,attendees=attendees,settings=settings,contents=contents)
 
 app.register_blueprint(education)
 with app.app_context(): init_education_db()
