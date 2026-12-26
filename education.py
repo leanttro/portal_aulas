@@ -25,10 +25,22 @@ def init_education_db():
         conn.execute('INSERT OR IGNORE INTO student_credits(user_id,balance,updated_at) VALUES(?,0,?)',(u['id'],now()))
     conn.commit()
 
+def proximas():
+    return db().execute("""SELECT w.*,(SELECT COUNT(*) FROM workshop_enrollments e WHERE e.workshop_id=w.id AND e.status IN ('confirmed','pending_payment')) booked
+        FROM workshops w WHERE w.status IN ('planned','open','full') AND w.starts_at>=? ORDER BY w.starts_at""",(datetime.now().strftime('%Y-%m-%d'),)).fetchall()
+
 @education.route('/oficinas')
 def workshops():
-    rows=db().execute("""SELECT w.*,(SELECT COUNT(*) FROM workshop_enrollments e WHERE e.workshop_id=w.id AND e.status IN ('confirmed','pending_payment')) booked FROM workshops w WHERE w.status IN ('planned','open','full') ORDER BY w.starts_at""").fetchall()
-    return render_template("portal.html", page="oficinas",workshops=rows)
+    return render_template("portal.html", page="oficinas",workshops=proximas())
+
+@education.route('/aulas/<int:wid>')
+def workshop_page(wid):
+    w=db().execute("""SELECT w.*,(SELECT COUNT(*) FROM workshop_enrollments e WHERE e.workshop_id=w.id AND e.status IN ('confirmed','pending_payment')) booked FROM workshops w WHERE id=?""",(wid,)).fetchone()
+    u=current_user()
+    mine=db().execute("SELECT status FROM workshop_enrollments WHERE workshop_id=? AND user_id=? AND status!='cancelled'",(wid,u['id'])).fetchone() if u else None
+    if not w or (w['status'] not in ('planned','open','full','completed') and not mine and not (u and u['role']=='admin')): abort(404)
+    outras=sorted((x for x in proximas() if x['id']!=wid),key=lambda x:(x['project']!=w['project'],x['starts_at']))[:6]
+    return render_template("portal.html", page="aula",w=w,mine=mine,outras=outras)
 
 @education.route('/oficina/<int:wid>/solicitar',methods=['POST'])
 @login_required
@@ -66,7 +78,7 @@ def my_participations():
         WHERE w.status='open' AND w.id NOT IN (SELECT workshop_id FROM workshop_enrollments WHERE user_id=? AND status IN ('confirmed','pending_payment')) ORDER BY w.starts_at""",(uid,)).fetchall()
     limite=(datetime.now()-timedelta(hours=6)).isoformat(timespec='minutes')
     proxima=min((x for x in enrollments if x['status']=='confirmed' and x['workshop_status'] not in ('completed','cancelled') and x['starts_at']>=limite),key=lambda x:x['starts_at'],default=None)
-    return render_template("portal.html", page="minhas_participacoes",proxima=proxima,credit=credit,enrollments=enrollments,purchases=purchases,ledger=ledger,settings=settings,available=available)
+    return render_template("portal.html", page="minhas_participacoes",proxima=proxima,calendario=proximas(),credit=credit,enrollments=enrollments,purchases=purchases,ledger=ledger,settings=settings,available=available)
 
 @education.route('/desenvolvimento-particular',methods=['GET','POST'])
 @login_required
