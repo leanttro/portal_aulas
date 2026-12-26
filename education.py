@@ -1,11 +1,35 @@
 """Módulo incremental da frente educacional Leanttro. Mantém o núcleo legado intacto."""
-import re, secrets
+import os, re, secrets
 from datetime import datetime, timedelta
-from flask import Blueprint, render_template, request, redirect, url_for, flash, abort, make_response
-from app import app, db, current_user, login_required, admin_required
+from flask import Blueprint, render_template, request, redirect, url_for, flash, abort, make_response, send_file
+from app import app, db, current_user, login_required, admin_required, DB_PATH
 import jaas
 
 education = Blueprint('education', __name__)
+
+# Anexos ficam ao lado do banco, no volume persistente (/app/instance/materiais).
+PASTA_MATERIAIS = os.path.join(os.path.dirname(os.path.abspath(DB_PATH)), 'materiais')
+IMAGENS = ('png','jpg','jpeg','gif','webp')
+# Sem HTML e SVG, que poderiam executar script dentro do portal.
+EXTENSOES = IMAGENS + ('pdf','txt','md','csv','zip','doc','docx','xls','xlsx','ppt','pptx')
+LIMITE_ENVIO_MB = 20
+app.config['MAX_CONTENT_LENGTH'] = LIMITE_ENVIO_MB * 1024 * 1024
+
+@app.errorhandler(413)
+def envio_grande(e):
+    flash(f'Arquivos grandes demais. O limite é de {LIMITE_ENVIO_MB} MB por envio.','error')
+    return redirect(request.path.removesuffix('/arquivos'))
+
+def arquivos_da_oficina(wid):
+    return db().execute('SELECT * FROM workshop_files WHERE workshop_id=? ORDER BY id',(wid,)).fetchall()
+
+def tem_acesso(wid):
+    u=current_user()
+    return u['role']=='admin' or bool(db().execute("SELECT 1 FROM workshop_enrollments WHERE workshop_id=? AND user_id=? AND status='confirmed'",(wid,u['id'])).fetchone())
+
+@app.template_global()
+def eh_imagem(nome):
+    return nome.rsplit('.',1)[-1].lower() in IMAGENS
 
 def now(): return datetime.now().isoformat(timespec='minutes')
 
@@ -18,6 +42,7 @@ def init_education_db():
     CREATE TABLE IF NOT EXISTS credit_ledger(id INTEGER PRIMARY KEY,user_id INTEGER NOT NULL REFERENCES users(id),amount INTEGER NOT NULL,description TEXT NOT NULL,reference_type TEXT DEFAULT '',reference_id INTEGER,created_at TEXT NOT NULL,admin_id INTEGER REFERENCES users(id));
     CREATE TABLE IF NOT EXISTS purchase_requests(id INTEGER PRIMARY KEY,user_id INTEGER NOT NULL REFERENCES users(id),package_type TEXT NOT NULL,credits INTEGER NOT NULL,amount_cents INTEGER NOT NULL,status TEXT NOT NULL DEFAULT 'pending',payment_note TEXT DEFAULT '',created_at TEXT NOT NULL,confirmed_at TEXT,admin_id INTEGER REFERENCES users(id));
     CREATE TABLE IF NOT EXISTS private_project_requests(id INTEGER PRIMARY KEY,user_id INTEGER NOT NULL REFERENCES users(id),title TEXT NOT NULL,description TEXT NOT NULL,desired_outcome TEXT DEFAULT '',status TEXT NOT NULL DEFAULT 'new',admin_note TEXT DEFAULT '',created_at TEXT NOT NULL,updated_at TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS workshop_files(id INTEGER PRIMARY KEY,workshop_id INTEGER NOT NULL REFERENCES workshops(id),original_name TEXT NOT NULL,stored_name TEXT NOT NULL,created_at TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS portal_settings(key TEXT PRIMARY KEY,value TEXT NOT NULL);
     """)
     defaults={'workshop_single_price_cents':'5000','workshop_pack_price_cents':'12000','payment_instructions':'Entre em contato com a Leanttro pelo WhatsApp para receber as instruções de pagamento.'}
@@ -46,7 +71,7 @@ def link_sala(wid, meeting_url):
 @login_required
 def sala(wid):
     conn=db(); u=current_user(); admin=u['role']=='admin'
-    if not admin and not conn.execute("SELECT 1 FROM workshop_enrollments WHERE workshop_id=? AND user_id=? AND status='confirmed'",(wid,u['id'])).fetchone(): abort(403)
+    if not tem_acesso(wid): abort(403)
     w=conn.execute('SELECT * FROM workshops WHERE id=?',(wid,)).fetchone()
     if not w: abort(404)
     reuniao=None
@@ -55,9 +80,56 @@ def sala(wid):
         reuniao={'app_id':cfg[0],'sala':f'{cfg[0]}/{nome}','jwt':jaas.gerar_token(cfg,nome,u['id'],u['name'],admin)}
     elif w['meeting_url']:
         return redirect(w['meeting_url'])
-    resposta=make_response(render_template("portal.html", page="sala",w=w,reuniao=reuniao))
+    resposta=make_response(render_template("portal.html", page="sala",w=w,reuniao=reuniao,arquivos=arquivos_da_oficina(wid)))
     resposta.headers['Cache-Control']='no-store'  # a página carrega um token pessoal
     return resposta
+
+@education.route('/material/<int:fid>')
+@login_required
+def material(fid):
+    a=db().execute('SELECT * FROM workshop_files WHERE id=?',(fid,)).fetchone()
+    if not a: abort(404)
+    if not tem_acesso(a['workshop_id']): abort(403)
+    caminho=os.path.join(PASTA_MATERIAIS,a['stored_name'])
+    if not os.path.isfile(caminho): abort(404)
+    # Imagem e PDF abrem no navegador; o resto é baixado.
+    abre=eh_imagem(a['original_name']) or a['original_name'].lower().endswith('.pdf')
+    resposta=send_file(caminho,download_name=a['original_name'],as_attachment=not abre)
+    resposta.headers['Cache-Control']='private, no-store'
+    resposta.headers['X-Content-Type-Options']='nosniff'
+    return resposta
+
+@education.route('/admin/educacao/oficina/<int:wid>/arquivos',methods=['POST'])
+@admin_required
+def upload_material(wid):
+    conn=db()
+    if not conn.execute('SELECT 1 FROM workshops WHERE id=?',(wid,)).fetchone(): abort(404)
+    enviados=0; recusados=[]
+    for arquivo in request.files.getlist('arquivos'):
+        nome=os.path.basename((arquivo.filename or '').replace('\\','/')).strip()
+        if not nome: continue
+        ext=nome.rsplit('.',1)[-1].lower() if '.' in nome else ''
+        if ext not in EXTENSOES: recusados.append(nome); continue
+        guardado=f'{secrets.token_hex(16)}.{ext}'
+        os.makedirs(PASTA_MATERIAIS,exist_ok=True)
+        arquivo.save(os.path.join(PASTA_MATERIAIS,guardado))
+        conn.execute('INSERT INTO workshop_files(workshop_id,original_name,stored_name,created_at) VALUES(?,?,?,?)',(wid,nome,guardado,now())); enviados+=1
+    conn.commit()
+    if enviados: flash(f'{enviados} arquivo(s) anexado(s).','success')
+    if recusados: flash('Tipo de arquivo não aceito: '+', '.join(recusados),'error')
+    if not enviados and not recusados: flash('Escolha um arquivo para enviar.','error')
+    return redirect(url_for('education.edit_workshop',wid=wid))
+
+@education.route('/admin/educacao/arquivo/<int:fid>/excluir',methods=['POST'])
+@admin_required
+def delete_material(fid):
+    conn=db(); a=conn.execute('SELECT * FROM workshop_files WHERE id=?',(fid,)).fetchone()
+    if not a: abort(404)
+    conn.execute('DELETE FROM workshop_files WHERE id=?',(fid,)); conn.commit()
+    try: os.remove(os.path.join(PASTA_MATERIAIS,a['stored_name']))
+    except FileNotFoundError: pass
+    flash('Arquivo removido.','info')
+    return redirect(url_for('education.edit_workshop',wid=a['workshop_id']))
 
 @education.route('/oficinas')
 def workshops():
@@ -134,7 +206,7 @@ def edit_workshop(wid):
             flash('Confira os campos. A duração máxima é 180 minutos, a capacidade máxima é 5 e ela não pode ficar abaixo das inscrições existentes.','error')
         else:
             conn.execute('UPDATE workshops SET title=?,description=?,project=?,image_url=?,starts_at=?,duration_minutes=?,capacity=?,objective=?,topics=?,materials=?,meeting_url=? WHERE id=?',(request.form.get('title','').strip(),request.form.get('description',''),request.form.get('project',''),request.form.get('image_url',''),request.form.get('starts_at',''),duration,cap,request.form.get('objective',''),request.form.get('topics',''),request.form.get('materials',''),request.form.get('meeting_url',''),wid)); conn.commit(); flash('Oficina atualizada.','success'); return redirect(url_for('education.education_admin'))
-    return render_template("admin.html", page="editar",w=w)
+    return render_template("admin.html", page="editar",w=w,arquivos=arquivos_da_oficina(wid))
 
 @education.route('/admin/educacao',methods=['GET','POST'])
 @admin_required
