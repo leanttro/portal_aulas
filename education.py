@@ -4,6 +4,7 @@ from datetime import datetime, timedelta
 from flask import Blueprint, render_template, request, redirect, url_for, flash, abort, make_response, send_file, send_from_directory
 from app import app, db, current_user, login_required, admin_required, DB_PATH
 import jaas
+app.add_template_global(jaas.motivo,'motivo_jaas')
 
 education = Blueprint('education', __name__)
 
